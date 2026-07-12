@@ -18,3 +18,6 @@ __pycache__/
 # Editor / assistant local config
 .claude/
 .vscode/
+
+# design evolution from original proactive assignment
+design-evolution.md
