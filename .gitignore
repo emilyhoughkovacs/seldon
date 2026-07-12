@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment (managed by uv)
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# uv cache
+.uv/
+
+# macOS
+.DS_Store
+
+# Editor / assistant local config
+.claude/
+.vscode/
