@@ -14,7 +14,7 @@ import math
 
 ##########################################################################################
 # Part 1: Import Data & Clean
-# Note: `ucimlrepo` already added as dependency to envrionment by running `uv add ucimlrepo` in terminal
+# Note: `ucimlrepo` already added as dependency to environment by running `uv add ucimlrepo` in terminal
 # Data hosted on https://archive.ics.uci.edu/dataset/352/online+retail
 ##########################################################################################
 
@@ -74,7 +74,7 @@ df['diff_days'] = (refDate - df['InvoiceDate']).dt.days
 
 ###########
 # For my additional feature, I am going to bring in a product diversity metric, measured by number of 
-# distinct stock codes. This metric is concepturally orthogonal to the recency/frequency/monetary features we 
+# distinct stock codes. This metric is conceptually orthogonal to the recency/frequency/monetary features we 
 # already have. This metric will inform us about the product affinity of our users, namely, are they 
 # buying several different products or just one or two.
 
@@ -116,7 +116,7 @@ users.columns = ['customerId', 'recency', 'frequency', 'monetary', 'diversity']
 users[['frequency_log', 'monetary_log', 'diversity_log']] = users[['frequency', 'monetary', 'diversity']].apply(np.log)
 
 # Part 3b: Scaling
-# Scaling is important so that features with larger numerical spread do not take prescedence over features with smaller spread.
+# Scaling is important so that features with larger numerical spread do not take precedence over features with smaller spread.
 
 scaler = StandardScaler()
 
@@ -135,7 +135,7 @@ X_scaled = scaler.fit_transform(X)
 # See `elbow_silhouette.png` for the elbow and silhouette plots.
 # See `clusters_vs_smears.png` for a PCA-to-2D representation of our data vs synthetic "clustered" data.
 
-kmeans = KMeans(n_clusters=3, random_state=13)
+kmeans = KMeans(n_clusters=3, random_state=13, n_init=10)
 kmeans.fit(X_scaled)
 
 labels = kmeans.labels_
@@ -245,12 +245,28 @@ following the format and rules in your instructions.\
 # Part 5: Python Proficiency
 ##########################################################################################
 
+# Note: I added in "StockCode" to the user_transactions example data, since this is required for my diversity metric.
+
 user_transactions = [
     {"InvoiceNo": "999001", "Quantity": 3, "UnitPrice": 12.5, "StockCode": "85123A", "InvoiceDate": "2011-12-01"},
     {"InvoiceNo": "999002", "Quantity": 1, "UnitPrice": 45, "StockCode": "71053", "InvoiceDate": "2011-12-08"},
 ]
 
 def assign_segment(transactions, fitted_kmeans, fitted_scaler, reference_date):
+    """Calculate RFMD metrics, scale features, and predict the customer cluster segment.
+
+    Args:
+        transactions (list): Customer transaction dictionaries.
+        fitted_kmeans (KMeans): Pre-trained clustering model.
+        fitted_scaler (Scaler): Pre-trained feature scaler.
+        reference_date (str): Baseline date string ('YYYY-MM-DD').
+
+    Returns:
+        dict: Calculated metrics, log transforms, and the assigned cluster integer.
+    """
+    if not transactions:
+        raise ValueError("The 'transactions' list cannot be empty. Please pass a list of dicts with the new customer's transactions to cluster.")
+
     # recency
     latest_trans = max([transaction['InvoiceDate'] for transaction in transactions])
     latest_trans_dt = date(int(latest_trans[0:4]), int(latest_trans[5:7]), int(latest_trans[8:10]))
@@ -259,7 +275,7 @@ def assign_segment(transactions, fitted_kmeans, fitted_scaler, reference_date):
     recency = float(recency.days)
 
     # frequency - we logged it
-    frequency = len(transactions)
+    frequency = len(set([transaction['InvoiceNo'] for transaction in transactions]))
     frequency_log = math.log(frequency)
 
     # monetary - we logged it
@@ -287,5 +303,3 @@ def assign_segment(transactions, fitted_kmeans, fitted_scaler, reference_date):
         "diversity_log": diversity_log,
         "cluster": cluster
     }
-
-print(assign_segment(user_transactions, kmeans, scaler, "2011-12-10"))
