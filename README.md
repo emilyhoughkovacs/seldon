@@ -41,6 +41,12 @@ uv run python customer_segmentation.py
 no manual venv activation or `pip install` needed. The dataset is fetched
 programmatically via `ucimlrepo`, so there's nothing to download by hand.
 
+The script prints two things: 
+1. the per-cluster summary statistics passed to the LLM in part 4
+2. Part 5 demo — the dict of feature values and cluster label that `assign_segment()` returns for the sample transactions
+
+Seeing both means the full pipeline (clean → features → cluster → score) ran as expected.
+
 ## Running the exploratory notebook
 
 ```bash
@@ -71,3 +77,8 @@ If prompted for a kernel, pick the project's `.venv` (the environment already in
 - **Why log-transform + scale before K-Means, and why `k=3`.** Both are justified in
   comments at the relevant steps (skew/outliers for the transform; elbow + silhouette
   for `k`).
+
+- **Part 5's sample input adds `StockCode`.** My extra feature (diversity) counts
+  distinct `StockCode`s, so `assign_segment` raises a `KeyError` on the assignment's
+  verbatim example input, which lacks that field. The `user_transactions` sample in
+  the script adds a `StockCode` to each transaction; nothing else changes.
