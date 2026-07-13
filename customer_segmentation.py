@@ -122,12 +122,12 @@ scaler = StandardScaler()
 
 X = users[['frequency_log', 'monetary_log', 'diversity_log', 'recency']]
 
-X_scaled = scaler.fit_transform(X)
+X_scaled = scaler.fit_transform(X.to_numpy())
 
 # Part 3c: KMeans clustering
 # Chose k=3. The elbow bends here: inertia drops ~2,500 from k=2->3 but only ~1,300 from
 # 3->4 and ~600 from 4->5, so extra clusters add little. Silhouette peaks at k=2 (0.39) but
-# that just splits big vs small customers - too coarse. Among k>=3, k=3 is highest (0.35 vs
+# that just splits big vs small customers which is too coarse. Among k>=3, k=3 is highest (0.35 vs
 # 0.31 at k=4). 
 # The score sliding down (not spiking) means customers form a continuum, so
 # there's no "true" k. 3 is the most useful, interpretable split for segmentation. This is 
@@ -298,8 +298,17 @@ def assign_segment(transactions, fitted_kmeans, fitted_scaler, reference_date):
         "frequency": frequency,
         "monetary": monetary,
         "diversity": diversity,
-        "frequency_log": frequency_log,
-        "monetary_log": monetary_log,
-        "diversity_log": diversity_log,
+        # "frequency_log": frequency_log,
+        # "monetary_log": monetary_log,
+        # "diversity_log": diversity_log,
         "cluster": cluster
     }
+
+##########################################################################################
+# Demo output
+##########################################################################################
+
+print("Part 4 demo - per-cluster summary context passed to LLM")
+print(cluster_context)
+print("Part 5 demo - assign_segment() on my (modifed) sample transactions, incl StockCode")
+print(assign_segment(user_transactions, kmeans, scaler, "2011-12-10"))
